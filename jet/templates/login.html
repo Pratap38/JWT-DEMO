@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <script>
+        async function loginUser(event) {
+            event.preventDefault(); // Page reload rokne ke liye
+
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            const response = await fetch("/api/token/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await response.json();
+            if (response.ok) {
+                alert("Login successful! Access Token: " + data.access);
+                console.log("Refresh Token:", data.refresh);
+
+                // Token ko localStorage me save karna (frontend use ke liye)
+                localStorage.setItem("access_token", data.access);
+                localStorage.setItem("refresh_token", data.refresh);
+            } else {
+                alert("Login failed: " + (data.detail || "Invalid credentials"));
+            }
+        }
+    </script>
+</head>
+<body>
+    <h2>Login</h2>
+    <form onsubmit="loginUser(event)">
+        <label>Username:</label>
+        <input type="text" id="username" required>
+        <br>
+        <label>Password:</label>
+        <input type="password" id="password" required>
+        <br>
+        <button type="submit">Login</button>
+    </form>
+    <p>Don't have an account? <a href="/signup/">Sign Up</a></p>
+</body>
+</html>

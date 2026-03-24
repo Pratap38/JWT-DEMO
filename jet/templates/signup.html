@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sign Up</title>
+    <script>
+        async function signupUser(event) {
+            event.preventDefault();
+
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            const response = await fetch("/signup/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie('csrftoken') },
+                body: JSON.stringify({ username, password })
+            });
+
+            if (response.ok) {
+                alert("Signup successful! Please login.");
+                window.location.href = "/login/";
+            } else {
+                const data = await response.json();
+                alert("Signup failed: " + (data.detail || "Unknown error"));
+            }
+        }
+
+        // CSRF token getter for Django
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+    </script>
+</head>
+<body>
+    <h2>Create Your Account</h2>
+    <form onsubmit="signupUser(event)">
+        <label>Username:</label>
+        <input type="text" id="username" required>
+        <br>
+        <label>Password:</label>
+        <input type="password" id="password" required>
+        <br>
+        <button type="submit">Sign Up</button>
+    </form>
+    <p>Already have an account? <a href="/login/">Login</a></p>
+</body>
+</html>
